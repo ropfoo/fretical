@@ -1,1 +1,0 @@
-import{n as e}from"./C2n1LKlg.js";import"./inaNIF3i.js";function t(e){return Number.isFinite(e)?Math.min(Math.max(Math.trunc(e),0),24):0}var n=e(`frets`,{state:()=>({firstFret:0,lastFret:12}),actions:{setFirstFretValue(e){this.firstFret=Math.min(t(e),this.lastFret)},setLastFretValue(e){this.lastFret=Math.max(t(e),this.firstFret)}}});export{n as t};
