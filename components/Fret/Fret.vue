@@ -9,6 +9,8 @@
       :label="getIndicatorLabel(tone)"
       :tone="tone"
       :thickness="tone.string"
+      :is-muted="shape ? getShapeFret(tone) < 0 : false"
+      @pick="emit('pick', $event, number)"
     />
     <div v-if="dots" class="c-fret__dots">
       <i v-for="dot in dots" :key="dot"></i>
@@ -32,7 +34,10 @@ const props = defineProps<{
   tones: ReadonlyArray<Tone>;
   highlighted: readonly PitchClass[] | null;
   root: PitchClass | null;
+  shape: readonly number[] | null;
 }>();
+const emit = defineEmits<{ pick: [tone: Tone, fret: number] }>();
+
 /** Inlays of the neck, two of them on every octave. */
 const dots = computed(() => {
   if (props.number === 0) return 0;
@@ -49,7 +54,13 @@ const displayTones = computed(() =>
   )
 );
 
+/** Shapes start at the lowest string, which is number 6. */
+function getShapeFret(tone: Tone): number {
+  return props.shape?.[6 - tone.string] ?? -1;
+}
+
 function checkActive(tone: Tone): boolean {
+  if (props.shape) return getShapeFret(tone) === props.number;
   if (props.highlighted) {
     return props.highlighted.includes(tone.pitchClass);
   }
@@ -60,6 +71,7 @@ function checkActive(tone: Tone): boolean {
 function getIndicatorLabel(tone: Tone): string {
   if (
     !props.highlighted &&
+    !props.shape &&
     props.activeIndicatorTone === tone &&
     activeTone.value?.pitchClass !== tone.pitchClass &&
     props.activeIndicatorLabel

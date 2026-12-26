@@ -8,7 +8,7 @@
 
   &__title {
     @include display;
-    font-size: clamp(3.5rem, min(11.2vw, 17svh), 13rem);
+    font-size: clamp(3.5rem, min(11.2vw, 15svh), 13rem);
     padding: 0 $page-gap;
     text-wrap: balance;
   }

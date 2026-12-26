@@ -13,6 +13,7 @@
 
 @import './pages/Home/style';
 @import './pages/Explore/style';
+@import './pages/Chords/style';
 @import './pages/Play/style';
 
 // ====================================================================================
@@ -20,9 +21,11 @@
 // ====================================================================================
 
 @import '../../components/AppHeader/AppHeader';
+@import '../../components/ChordDiagram/ChordDiagram';
 @import '../../components/Fret/Fret';
 @import '../../components/Fretboard/Fretboard';
 @import '../../components/FretRangeControl/FretRangeControl';
 @import '../../components/Stepper/Stepper';
 @import '../../components/String/String';
+@import '../../components/ThemeSwitch/ThemeSwitch';
 @import '../../components/util/Logo/Logo';

@@ -9,11 +9,14 @@
     />
     <div class="c-home__links">
       <p>
-        Six strings, two dozen frets and a lot of guessing. Look around the neck
-        or test what you already know.
+        Look up scales and chords, find out what you are playing or test what
+        you already know.
       </p>
       <div>
         <NuxtLink class="c-button" to="/explore">Explore the neck</NuxtLink>
+        <NuxtLink class="c-button c-button--quiet" to="/chords">
+          Find a chord
+        </NuxtLink>
         <NuxtLink class="c-button c-button--quiet" to="/play">
           Test yourself
         </NuxtLink>

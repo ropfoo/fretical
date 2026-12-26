@@ -29,6 +29,19 @@
     }
   }
 
+  &--muted &__line {
+    opacity: 0.35;
+  }
+
+  &__muted {
+    color: $color-cream;
+    font-size: 1.5rem;
+    font-weight: 800;
+    line-height: 1;
+    opacity: 0.6;
+    position: absolute;
+  }
+
   &:hover &__line {
     background-color: $color-cream;
   }
@@ -38,7 +51,7 @@
     aspect-ratio: 1;
     background-color: $color-cream;
     border-radius: 50%;
-    color: $color-ink;
+    color: $color-dark;
     display: flex;
     font-size: clamp(0.8rem, 34cqmin, 1.25rem);
     font-weight: 800;

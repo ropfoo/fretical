@@ -1,11 +1,13 @@
 <template>
   <button
     class="c-string"
+    :class="{ 'c-string--muted': isMuted }"
     type="button"
     :aria-label="ariaLabel"
-    @click="returnTone"
+    @click="emit('pick', tone)"
   >
     <span class="c-string__line" :style="{ '--gauge': thickness }"></span>
+    <span v-if="isMuted && fretNumber === 0" class="c-string__muted">×</span>
     <span class="c-string__indicator" :class="indicatorClass">{{ label }}</span>
   </button>
 </template>
@@ -24,12 +26,13 @@ const props = defineProps<{
   thickness: GuitarString;
   active: boolean;
   isRoot: boolean;
+  /** Not played in this chord. */
+  isMuted?: boolean;
 }>();
+const emit = defineEmits<{ pick: [tone: Tone] }>();
 const { $pinia } = useNuxtApp();
-const managerStore = useManagerStore($pinia);
-const tonesStore = useTonesStore($pinia);
-const { playMode, toneTriggered } = storeToRefs(managerStore);
-const { askedTone, sound } = storeToRefs(tonesStore);
+const { playMode } = storeToRefs(useManagerStore($pinia));
+const { askedTone } = storeToRefs(useTonesStore($pinia));
 
 const selectedCorrectTone = computed(
   () => askedTone.value?.pitchClass === props.tone.pitchClass
@@ -47,29 +50,4 @@ const ariaLabel = computed(() => {
   // The name would give the answer away.
   return playMode.value ? place : `${props.tone.displayName}, ${place}`;
 });
-
-async function returnTone(): Promise<void> {
-  tonesStore.setSelectedTone({
-    ...props.tone,
-    fret: props.fretNumber
-  });
-
-  if (selectedCorrectTone.value) {
-    managerStore.setPaused(true);
-    if (!toneTriggered.value) {
-      managerStore.setScore(10);
-      managerStore.setToneTriggered(true);
-    }
-  }
-  if (sound.value && import.meta.client) {
-    const Tone = await import('tone');
-    const synth = new Tone.Synth();
-    if (typeof synth.toDestination === 'function') {
-      synth.toDestination();
-    } else {
-      synth.toMaster();
-    }
-    synth.triggerAttackRelease(props.tone.soundName, '8n');
-  }
-}
 </script>

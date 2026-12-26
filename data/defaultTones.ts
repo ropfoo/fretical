@@ -50,7 +50,7 @@ function createTone(openString: OpenString, fret: number): Tone {
   return {
     ...note,
     octave,
-    soundName: `${note.canonicalName}${octave}`,
+    midi,
     string: openString.string
   };
 }

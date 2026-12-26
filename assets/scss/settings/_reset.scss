@@ -62,14 +62,19 @@
 .c-button {
   background-color: $color-ink;
   border-radius: 99rem;
-  color: $color-cream;
+  color: $color-on-ink;
   display: inline-block;
   font-weight: 800;
   padding: 1rem 1.75rem;
   transition: background-color 0.2s;
 
   &:hover {
-    background-color: #45202f;
+    background-color: $color-ink-hover;
+  }
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.35;
   }
 
   &--quiet {
@@ -101,7 +106,34 @@
 
   &[aria-pressed='true'] {
     background-color: $color-ink;
-    color: $color-cream;
+    color: $color-on-ink;
+  }
+
+  // A list looks like the buttons next to it.
+  @at-root select#{&} {
+    appearance: none;
+    field-sizing: content;
+    background-color: transparent;
+    color: inherit;
+    cursor: pointer;
+    font: inherit;
+    font-weight: 700;
+    text-align: center;
+
+    option {
+      background-color: $color-page;
+      color: $color-ink;
+    }
+
+    &[data-active='true'] {
+      background-color: $color-ink;
+      color: $color-on-ink;
+    }
+  }
+
+  &--round {
+    min-width: 2.75rem;
+    padding: 0 0.5rem;
   }
 
   &--icon {

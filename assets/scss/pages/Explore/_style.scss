@@ -67,6 +67,25 @@
 
   &__hint {
     font-weight: 500;
+    max-width: 44rem;
+  }
+
+  &__chords {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+
+    h2 {
+      font-size: inherit;
+      font-weight: 700;
+      margin-right: 0.5rem;
+      width: 100%;
+
+      @include media-medium {
+        width: auto;
+      }
+    }
   }
 
   @include media-short {

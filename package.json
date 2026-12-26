@@ -12,6 +12,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "start": "nuxt preview",
+    "chords": "node scripts/chords.mjs && prettier --write scripts",
     "generate": "nuxt generate",
     "deploy": "pnpm generate && gh-pages -d .output/public -t"
   },
@@ -19,8 +20,7 @@
     "@nuxt/ui": "^4.10.0",
     "nuxt": "4.5.1",
     "pinia": "^4.0.2",
-    "tailwindcss": "^4.3.3",
-    "tone": "^13.8.25"
+    "tailwindcss": "^4.3.3"
   },
   "devDependencies": {
     "@types/node": "^26.1.2",

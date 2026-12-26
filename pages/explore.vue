@@ -33,7 +33,24 @@
     />
 
     <div class="c-explore__controls">
-      <p class="c-explore__hint">Tap any note to make it the root.</p>
+      <div v-if="chords.length" class="c-explore__chords">
+        <h2>Chords that fit</h2>
+        <NuxtLink
+          v-for="chord in chords"
+          :key="chord.root"
+          class="c-chip"
+          :to="{
+            path: '/chords',
+            query: {
+              root: getNoteDefinition(chord.root).canonicalName,
+              type: chord.type.id
+            }
+          }"
+        >
+          {{ getChordName(chord) }}
+        </NuxtLink>
+      </div>
+      <p v-else class="c-explore__hint">Tap any note to make it the root.</p>
       <div class="c-explore__settings">
         <FretRangeControl />
         <button
@@ -55,6 +72,7 @@ import { computed, onMounted, useTemplateRef } from 'vue';
 import FretRangeControl from '../components/FretRangeControl/FretRangeControl.vue';
 import Fretboard from '../components/Fretboard/Fretboard.vue';
 import { storeToRefs } from 'pinia';
+import { getChordName, getScaleChords } from '../data/chords';
 import { getNoteDefinition } from '../data/notes';
 import { getScale, getScaleTones, SCALES } from '../data/scales';
 import { useFretsStore } from '../stores/frets';
@@ -73,6 +91,7 @@ const root = computed(() => activeTone.value?.pitchClass ?? DEFAULT_ROOT);
 const rootName = computed(() => getNoteDefinition(root.value).canonicalName);
 const scale = computed(() => getScale(scaleId.value));
 const tones = computed(() => getScaleTones(root.value, scale.value));
+const chords = computed(() => getScaleChords(root.value, scale.value));
 
 // The row scrolls on phones, so the chosen scale may start out of sight.
 const scales = useTemplateRef<HTMLElement>('scales');

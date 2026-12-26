@@ -19,15 +19,13 @@ export type CanonicalNoteName = NaturalNoteName | SharpNoteName;
 export type NoteDisplayName =
   NaturalNoteName | `${SharpNoteName} / ${FlatNoteName}`;
 
-export type ToneSoundName = `${CanonicalNoteName}${number}`;
-
 export interface Tone {
   canonicalName: CanonicalNoteName;
   displayName: NoteDisplayName;
   enharmonicName?: FlatNoteName;
+  midi: number;
   octave: number;
   pitchClass: PitchClass;
-  soundName: ToneSoundName;
   string: GuitarString;
 }
 

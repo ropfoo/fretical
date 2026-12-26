@@ -1,0 +1,14 @@
+.c-theme-switch {
+  border-radius: 50%;
+  display: grid;
+  font-size: 1.25rem;
+  height: 2.75rem;
+  margin: -0.5rem -0.75rem -0.5rem -0.5rem;
+  place-items: center;
+  transition: background-color 0.2s;
+  width: 2.75rem;
+
+  &:hover {
+    background-color: $color-page-deep;
+  }
+}

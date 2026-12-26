@@ -1,0 +1,206 @@
+<template>
+  <div class="c-explore c-chords">
+    <div class="c-explore__top">
+      <h1 class="c-explore__title" aria-live="polite">
+        <template v-if="chord">
+          <span class="c-explore__root">{{ getRootName(chord) }}</span>
+          {{ chord.type.label.toLowerCase() }}
+        </template>
+        <template v-else>
+          <span class="c-explore__root">?</span>
+          {{ notes.length ? 'no name for this' : 'press some strings' }}
+        </template>
+      </h1>
+      <div class="c-chords__sound">
+        <p class="c-explore__tones" aria-label="Notes">
+          <span v-for="tone in tones" :key="tone">
+            {{ getNoteDefinition(tone).canonicalName }}
+          </span>
+        </p>
+        <button
+          class="c-button"
+          type="button"
+          :disabled="!notes.length"
+          @click="strum(notes)"
+        >
+          Strum
+        </button>
+      </div>
+    </div>
+
+    <div class="c-chords__pickers">
+      <div class="c-explore__scales" role="group" aria-label="Root">
+        <button
+          v-for="note in CHROMATIC_NOTES"
+          :key="note.pitchClass"
+          class="c-chip c-chip--round"
+          type="button"
+          :aria-pressed="chord?.root === note.pitchClass"
+          @click="select(note.pitchClass, selected.type.id)"
+        >
+          {{ note.canonicalName }}
+        </button>
+      </div>
+      <div class="c-explore__scales" role="group" aria-label="Kind of chord">
+        <button
+          v-for="type in CHORD_TYPES.slice(0, COMMON_TYPES)"
+          :key="type.id"
+          class="c-chip"
+          type="button"
+          :aria-pressed="chord?.type.id === type.id"
+          @click="select(selected.root, type.id)"
+        >
+          {{ type.label }}
+        </button>
+        <select
+          class="c-chip"
+          aria-label="More kinds of chords"
+          :data-active="isRare"
+          :value="isRare ? chord?.type.id : ''"
+          @change="selectRare"
+        >
+          <option value="" disabled>More</option>
+          <option
+            v-for="type in CHORD_TYPES.slice(COMMON_TYPES)"
+            :key="type.id"
+            :value="type.id"
+          >
+            {{ type.label }}
+          </option>
+        </select>
+      </div>
+    </div>
+
+    <Fretboard
+      :first-fret="0"
+      :last-fret="15"
+      :root="chord?.root ?? null"
+      :shape="frets"
+      @press="chordsStore.toggle"
+    />
+
+    <div class="c-chords__shapes" role="group" aria-label="Shapes">
+      <button
+        v-for="(shape, i) in shapes"
+        :key="shape.frets.join()"
+        class="c-chords__shape"
+        type="button"
+        :aria-label="`Shape ${i + 1} of ${getChordName(selected)}`"
+        :aria-pressed="i === shapeIndex"
+        @click="pickShape(shape)"
+      >
+        <ChordDiagram :shape="shape" />
+      </button>
+    </div>
+
+    <div class="c-explore__controls">
+      <p class="c-explore__hint">
+        <template v-if="chord && others.length">
+          Also known as
+          <template v-for="(other, i) in others.slice(0, 3)" :key="i">
+            {{ i ? ', ' : '' }}
+            <button type="button" @click="chordsStore.rename(other)">
+              {{ getChordName(other) }}
+            </button></template
+          >.
+        </template>
+        <template v-if="chord && bass !== null && bass !== chord.root">
+          {{ getNoteDefinition(bass).canonicalName }} is in the bass.
+        </template>
+        Tap the neck to build your own chord and find out its name.
+      </p>
+      <div class="c-explore__settings">
+        <button class="c-chip" type="button" @click="chordsStore.clear">
+          Clear the neck
+        </button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { computed, watch } from 'vue';
+import { storeToRefs } from 'pinia';
+import ChordDiagram from '../components/ChordDiagram/ChordDiagram.vue';
+import Fretboard from '../components/Fretboard/Fretboard.vue';
+import {
+  CHORD_TYPES,
+  getChordName,
+  getChordTones,
+  getShapeNotes
+} from '../data/chords';
+import type { Chord, ChordShape } from '../data/chords';
+import {
+  CHROMATIC_NOTES,
+  getNoteDefinition,
+  normalizePitchClass
+} from '../data/notes';
+import { useChordsStore } from '../stores/chords';
+import { useTonesStore } from '../stores/tones';
+import type { PitchClass } from '../types/app';
+import { strum } from '../utils/guitar';
+
+/** These get their own button, the others are in a list. */
+const COMMON_TYPES = 8;
+
+const { $pinia } = useNuxtApp();
+const route = useRoute();
+const router = useRouter();
+const chordsStore = useChordsStore($pinia);
+const { bass, chord, frets, notes, others, selected, shapeIndex, shapes } =
+  storeToRefs(chordsStore);
+const { sound } = storeToRefs(useTonesStore($pinia));
+
+const tones = computed(() =>
+  chord.value
+    ? getChordTones(chord.value)
+    : [...new Set(notes.value.map(normalizePitchClass))]
+);
+const isRare = computed(
+  () =>
+    !!chord.value &&
+    CHORD_TYPES.findIndex(({ id }) => id === chord.value?.type.id) >=
+      COMMON_TYPES
+);
+
+const getRootName = ({ root }: Chord) => getNoteDefinition(root).canonicalName;
+
+function select(root: PitchClass, typeId: string): void {
+  chordsStore.select(root, typeId);
+  if (sound.value) strum(notes.value);
+}
+
+function selectRare(event: Event): void {
+  select(selected.value.root, (event.currentTarget as HTMLSelectElement).value);
+}
+
+function pickShape(shape: ChordShape): void {
+  chordsStore.setFrets(shape.frets);
+  strum(getShapeNotes(shape.frets));
+}
+
+// The address holds the chord, so it can be shared and linked to.
+const getQuery = (chord: Chord) => ({
+  root: getRootName(chord),
+  type: chord.type.id
+});
+/** Set by this page, so there is no need to follow it. */
+let ownAddress = '';
+
+watch(
+  () => [route.query.root, route.query.type],
+  (query) => {
+    const [root, type] = query;
+    const note = CHROMATIC_NOTES.find((note) => note.canonicalName === root);
+    if (route.name !== 'chords' || !note || query.join() === ownAddress) return;
+    chordsStore.select(note.pitchClass, String(type));
+  },
+  { immediate: true }
+);
+watch(chord, (chord) => {
+  if (!chord) return;
+  const query = getQuery(chord);
+  ownAddress = Object.values(query).join();
+  void router.replace({ query });
+});
+</script>

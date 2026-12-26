@@ -10,4 +10,8 @@
 
 - [x] fretboard explore mode with scales
 - [x] 'test-your-knowledge' game
-- [ ] chord library mode
+- [x] chord library that also names the chords you build
+- [x] chords that fit a scale
+- [x] dark mode
+
+The chords come from [Infernote](https://github.com/demonyze/infernote). `pnpm chords` updates them (needs Go).

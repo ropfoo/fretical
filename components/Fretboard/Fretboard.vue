@@ -7,7 +7,9 @@
         :number="fret.number"
         :highlighted="highlighted"
         :root="root"
+        :shape="shape"
         :tones="fret.tones"
+        @pick="pick"
       />
     </template>
   </div>
@@ -19,7 +21,9 @@ import type { CSSProperties } from 'vue';
 import { storeToRefs } from 'pinia';
 import Fret from '../Fret/Fret.vue';
 import { DEFAULT_TONES } from '../../data/defaultTones';
+import { useManagerStore } from '../../stores/manager';
 import { useTonesStore } from '../../stores/tones';
+import { strum } from '../../utils/guitar';
 import type {
   ActiveTone,
   PitchClass,
@@ -34,15 +38,22 @@ const props = withDefaults(
     /** Shows all of these tones instead of only the selected one. */
     highlighted?: readonly PitchClass[] | null;
     root?: PitchClass | null;
+    /** Fret of every string from low to high, shows a chord. */
+    shape?: readonly number[] | null;
   }>(),
   {
     highlighted: null,
-    root: null
+    root: null,
+    shape: null
   }
 );
+const emit = defineEmits<{ press: [string: number, fret: number] }>();
 
 const { $pinia } = useNuxtApp();
-const { activeTone } = storeToRefs(useTonesStore($pinia));
+const managerStore = useManagerStore($pinia);
+const tonesStore = useTonesStore($pinia);
+const { toneTriggered, playMode } = storeToRefs(managerStore);
+const { activeTone, askedTone, sound } = storeToRefs(tonesStore);
 
 const visibleFrets = computed(() =>
   DEFAULT_TONES.map((tones, index) => ({
@@ -96,6 +107,23 @@ const fretboardStyle = computed<CSSProperties>(() => ({
 /** Frets get closer to each other towards the body, like on a real neck. */
 function getFretSize(fret: number): number {
   return fret === 0 ? 0.62 : Number((2 ** (-(fret - 1) / 12)).toFixed(3));
+}
+
+function pick(tone: Tone, fret: number): void {
+  if (sound.value) strum([tone.midi]);
+  if (props.shape) {
+    emit('press', 6 - tone.string, fret);
+    return;
+  }
+
+  tonesStore.setSelectedTone({ ...tone, fret });
+  if (playMode.value && askedTone.value?.pitchClass === tone.pitchClass) {
+    managerStore.setPaused(true);
+    if (!toneTriggered.value) {
+      managerStore.setScore(10);
+      managerStore.setToneTriggered(true);
+    }
+  }
 }
 
 function isSelectedTone(tone: ActiveTone): tone is SelectedTone {

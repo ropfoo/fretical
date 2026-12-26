@@ -8,7 +8,7 @@
         {{
           gameOver
             ? `Out of ${rounds * 10}. Go again while your fingers still remember.`
-            : 'You get a note, the neck and ten seconds. Every spot with that note counts.'
+            : `You get a note, the neck and ${questionTime / 1000} seconds. Every spot with that note counts.`
         }}
       </p>
     </div>
@@ -58,12 +58,17 @@ const gameOver = ref(false);
 const settings = ref(true);
 const round = ref(0);
 const interval = ref<ReturnType<typeof setInterval> | null>(null);
-const questionTime = 10000;
+/** How long there is to find a note. */
+const SECONDS = { easy: 15, normal: 10, hard: 5 };
+const questionStart = ref(0);
 const timeBar = ref(0);
 const timeBarInterval = ref<ReturnType<typeof setInterval> | null>(null);
-const timeBarReady = ref(false);
 
-const { firstFretInput, lastFretInput, rounds } = storeToRefs(settingsStore);
+const { difficulty, firstFretInput, lastFretInput, rounds } =
+  storeToRefs(settingsStore);
+const questionTime = computed(
+  () => SECONDS[difficulty.value ?? 'normal'] * 1000
+);
 const { activeTone, activeToneLabel, askedTone, askedToneLabel } =
   storeToRefs(tonesStore);
 const { score, paused } = storeToRefs(managerStore);
@@ -92,7 +97,7 @@ function disablePlayMode(): void {
 function determineAskedTone(): void {
   if (!paused.value) {
     tonesStore.determineAskedTone([firstFretInput.value, lastFretInput.value]);
-    timeBarReady.value = !timeBarReady.value;
+    questionStart.value = performance.now();
     timeBar.value = 0;
   }
 }
@@ -111,14 +116,13 @@ function newRound(): void {
 }
 
 function reduceTimeBar(): void {
-  if (timeBar.value < 1) {
-    timeBar.value += 0.00115;
-  }
+  timeBar.value =
+    (performance.now() - questionStart.value) / questionTime.value;
 }
 
 function startGameLoop(): void {
-  timeBarInterval.value = setInterval(reduceTimeBar, 10);
-  interval.value = setInterval(newRound, questionTime);
+  timeBarInterval.value = setInterval(reduceTimeBar, 30);
+  interval.value = setInterval(newRound, questionTime.value);
 }
 
 function resetAll(): void {
