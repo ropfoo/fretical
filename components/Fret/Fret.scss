@@ -1,74 +1,70 @@
-$fret-thickness: 0.3rem;
-$fret-wideness: 2.8rem;
-
 .c-fret {
-  border: 0;
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  grid-template-rows: minmax(0, 1fr);
-  height: 100%;
   min-height: 0;
   min-width: 0;
   position: relative;
-  width: 100%;
 
   @include media-small {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: repeat(6, minmax(0, 1fr));
   }
 
-  &--style {
-    border: 0;
-    border-bottom: ($fret-thickness - 0.15rem) solid rgba(30, 24, 20, 0.75);
-    background-color: transparent;
-    display: grid;
-    height: 100%;
-    min-height: 0;
-    order: 2;
+  // Fret wire
+  &::after {
+    background-color: #8d747a;
+    content: '';
+    inset: auto 0 0;
+    height: 3px;
+    position: absolute;
 
     @include media-small {
-      border-bottom: 0;
-      border-right: $fret-thickness solid rgba(30, 24, 20, 0.75);
+      height: auto;
+      inset: -0.5rem 0 -0.5rem auto;
+      width: 3px;
     }
   }
 
-  &--open {
-    border: 0;
-    border-bottom: clamp(0.35rem, 1.8vmin, 1rem) solid
-      rgba($color-fret-secondary, 0.95);
-    display: grid;
-    height: 100%;
-    min-height: 0;
-    order: 2;
+  &--open::after {
+    background-color: $color-cream;
+    height: 9px;
 
     @include media-small {
-      border-bottom: 0;
-      border-right: clamp(0.35rem, 1.2vw, 1rem) solid
-        rgba($color-fret-secondary, 0.95);
+      height: auto;
+      width: 11px;
     }
   }
 
-  &__circle-container {
+  &__dots {
     align-items: center;
     display: flex;
     inset: 0;
-    justify-content: center;
+    justify-content: space-evenly;
     pointer-events: none;
     position: absolute;
-    z-index: 1;
 
-    &--circle {
-      height: clamp(0.55rem, 4vmin, 1.15rem);
-      width: clamp(0.55rem, 4vmin, 1.15rem);
+    @include media-small {
+      flex-direction: column;
+    }
 
-      background: rgba($color-fret-circle, 0.82);
+    i {
+      background-color: #573a47;
       border-radius: 50%;
-      box-shadow: inset 0 0 0 0.12rem rgba($color-white, 0.1);
+      height: clamp(0.8rem, 1.6vw, 1.5rem);
+      width: clamp(0.8rem, 1.6vw, 1.5rem);
+    }
+  }
 
-      @include media-small {
-        height: clamp(0.75rem, 2.5vw, 1.8rem);
-        width: clamp(0.75rem, 2.5vw, 1.8rem);
-      }
+  &__number {
+    align-items: center;
+    display: flex;
+    font-weight: 800;
+    inset: 0 auto 0 -1.75rem;
+    position: absolute;
+
+    @include media-small {
+      inset: auto 0 -2.4rem;
+      justify-content: center;
     }
   }
 }

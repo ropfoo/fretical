@@ -1,21 +1,19 @@
 <template>
-  <div class="c-fret">
-    <div
-      :class="[number === 0 ? 'c-fret--open' : 'c-fret--style']"
+  <div class="c-fret" :class="{ 'c-fret--open': number === 0 }">
+    <StringComponent
       v-for="tone in displayTones"
       :key="tone.string"
-    >
-      <StringComponent
-        :active="checkActive(tone)"
-        :fret-number="number"
-        :label="getIndicatorLabel(tone)"
-        :tone="tone"
-        :thickness="tone.string"
-      />
+      :active="checkActive(tone)"
+      :fret-number="number"
+      :is-root="tone.pitchClass === root"
+      :label="getIndicatorLabel(tone)"
+      :tone="tone"
+      :thickness="tone.string"
+    />
+    <div v-if="dots" class="c-fret__dots">
+      <i v-for="dot in dots" :key="dot"></i>
     </div>
-    <div v-if="checkDot()" class="c-fret__circle-container">
-      <div class="c-fret__circle-container--circle"></div>
-    </div>
+    <span v-if="dots" class="c-fret__number">{{ number }}</span>
   </div>
 </template>
 
@@ -25,15 +23,23 @@ import { storeToRefs } from 'pinia';
 import StringComponent from '../String/String.vue';
 import { useManagerStore } from '../../stores/manager';
 import { useTonesStore } from '../../stores/tones';
-import type { Tone } from '../../types/app';
+import type { PitchClass, Tone } from '../../types/app';
 
 const props = defineProps<{
   activeIndicatorLabel?: string | null;
   activeIndicatorTone?: Tone | null;
   number: number;
   tones: ReadonlyArray<Tone>;
-  showAllTones: boolean;
+  highlighted: readonly PitchClass[] | null;
+  root: PitchClass | null;
 }>();
+/** Inlays of the neck, two of them on every octave. */
+const dots = computed(() => {
+  if (props.number === 0) return 0;
+  if (props.number % 12 === 0) return 2;
+  return [3, 5, 7, 9].includes(props.number % 12) ? 1 : 0;
+});
+
 const { $pinia } = useNuxtApp();
 const { activeTone } = storeToRefs(useTonesStore($pinia));
 
@@ -44,8 +50,8 @@ const displayTones = computed(() =>
 );
 
 function checkActive(tone: Tone): boolean {
-  if (props.showAllTones) {
-    return activeTone.value?.pitchClass === tone.pitchClass;
+  if (props.highlighted) {
+    return props.highlighted.includes(tone.pitchClass);
   }
 
   return props.activeIndicatorTone === tone;
@@ -53,7 +59,7 @@ function checkActive(tone: Tone): boolean {
 
 function getIndicatorLabel(tone: Tone): string {
   if (
-    !props.showAllTones &&
+    !props.highlighted &&
     props.activeIndicatorTone === tone &&
     activeTone.value?.pitchClass !== tone.pitchClass &&
     props.activeIndicatorLabel
@@ -62,14 +68,5 @@ function getIndicatorLabel(tone: Tone): string {
   }
 
   return tone.canonicalName;
-}
-
-function checkDot(): boolean {
-  return (
-    props.number === 3 ||
-    props.number === 5 ||
-    props.number === 7 ||
-    props.number === 9
-  );
 }
 </script>

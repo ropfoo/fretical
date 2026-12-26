@@ -8,6 +8,6 @@
 
 ## Features
 
-- [x] fretboard explore mode
+- [x] fretboard explore mode with scales
 - [x] 'test-your-knowledge' game
 - [ ] chord library mode

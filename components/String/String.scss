@@ -1,167 +1,80 @@
-@mixin indicator {
-  align-items: center;
-  aspect-ratio: 1;
-  border-radius: 100%;
-  box-sizing: border-box;
-  color: $color-indicator-text;
-  display: flex;
-  font-size: clamp(0.95rem, 4.4vmin, 1.22rem);
-  font-weight: bold;
-  height: var(--tone-indicator-size);
-  justify-content: center;
-  left: 50%;
-  opacity: 1;
-  line-height: 1;
-  padding: 0.2rem;
-  position: absolute;
-  text-align: center;
-  top: 50%;
-  transform: translate(-50%, -50%) scale(1);
-  transform-origin: center;
-  transition:
-    opacity 0.15s,
-    background-color 0.3s,
-    transform 0.25s ease-out;
-  width: var(--tone-indicator-size);
-  --tone-indicator-size: clamp(2.1rem, min(132cqw, 132cqh), 3rem);
-  z-index: 3;
-
-  @include media-small {
-    font-size: clamp(0.65rem, 1.4vw, 1rem);
-    --tone-indicator-size: min(72cqw, 170cqh, 2.25rem);
-  }
-}
-
-@keyframes tone-indicator-pop {
-  0% {
-    transform: translate(-50%, -50%) scale(0.35);
-  }
-
-  70% {
-    transform: translate(-50%, -50%) scale(1.16);
-  }
-
-  100% {
-    transform: translate(-50%, -50%) scale(1);
-  }
-}
-
 .c-string {
-  @include button-type;
   align-items: center;
+  container-type: size;
   display: flex;
-  flex-direction: row;
   justify-content: center;
   min-height: 0;
   min-width: 0;
   position: relative;
-  z-index: 2;
-  padding: 0;
-  container-type: size;
+  z-index: 1;
 
-  @include media-small {
-    flex-direction: column;
+  &:focus-visible {
+    outline-color: $color-cream;
+    outline-offset: -3px;
   }
 
-  &:hover {
-    .line {
-      border-color: $color-string-highlight;
+  &__line {
+    --size: calc(1px + var(--gauge) * 0.55px);
+
+    background-color: #d9c0ae;
+    inset: 0 auto;
+    position: absolute;
+    transition: background-color 0.2s;
+    width: var(--size);
+
+    @include media-small {
+      height: var(--size);
+      inset: auto 0;
+      width: auto;
     }
   }
 
-  .line {
-    border: none;
-    border-left: 0.1rem solid $color-white;
-    height: 100%;
-    margin: 0rem 0rem;
-    width: 0;
-
-    position: relative;
-    transition: 0.3s;
-    z-index: 0;
-
-    @include media-small {
-      border: none;
-      border-bottom: 0.1rem solid $color-white;
-      height: 0;
-      width: 100%;
-    }
-
-    &--string-6 {
-      border-left-width: 3px;
-    }
-
-    &--string-5 {
-      border-left-width: 2.5px;
-    }
-
-    &--string-4 {
-      border-left-width: 2.1px;
-    }
-
-    &--string-3 {
-      border-left-width: 1.7px;
-    }
-
-    &--string-2 {
-      border-left-width: 1.35px;
-    }
-
-    &--string-1 {
-      border-left-width: 1px;
-    }
-
-    @include media-small {
-      &--string-6 {
-        border-bottom-width: 3px;
-      }
-
-      &--string-5 {
-        border-bottom-width: 2.5px;
-      }
-
-      &--string-4 {
-        border-bottom-width: 2.1px;
-      }
-
-      &--string-3 {
-        border-bottom-width: 1.7px;
-      }
-
-      &--string-2 {
-        border-bottom-width: 1.35px;
-      }
-
-      &--string-1 {
-        border-bottom-width: 1px;
-      }
-    }
+  &:hover &__line {
+    background-color: $color-cream;
   }
 
   &__indicator {
-    @include indicator;
-    animation: tone-indicator-pop 0.25s ease-out;
-    background-color: $color-indicator-background;
+    align-items: center;
+    aspect-ratio: 1;
+    background-color: $color-cream;
+    border-radius: 50%;
+    color: $color-ink;
+    display: flex;
+    font-size: clamp(0.8rem, 34cqmin, 1.25rem);
+    font-weight: 800;
+    justify-content: center;
+    letter-spacing: -0.03em;
+    opacity: 0;
+    position: relative;
+    transform: scale(0.3);
+    transition:
+      opacity 0.2s,
+      transform 0.35s cubic-bezier(0.2, 1.3, 0.4, 1);
+    width: min(82cqw, 86cqh, 3.25rem);
 
-    &--hidden {
-      @include indicator;
-      opacity: 0;
-      transform: translate(-50%, -50%) scale(0.35);
-      transition:
-        opacity 0.12s,
-        transform 0.14s ease-in;
+    &--active {
+      opacity: 1;
+      transform: none;
+    }
+
+    &--root {
+      background-color: $color-red;
+      color: $color-cream;
     }
 
     &--success {
-      @include indicator;
-      animation: tone-indicator-pop 0.22s ease-out;
-      background-color: $color-success;
+      background-color: $color-green;
     }
 
     &--fail {
-      @include indicator;
-      animation: tone-indicator-pop 0.22s ease-out;
-      background-color: $color-fail;
+      background-color: $color-red;
+      color: $color-cream;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &__indicator {
+      transition: none;
     }
   }
 }

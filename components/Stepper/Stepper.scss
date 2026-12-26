@@ -1,0 +1,40 @@
+.c-stepper {
+  align-items: center;
+  border-top: 3px solid $color-ink;
+  display: grid;
+  gap: 0.5rem;
+  grid-template-columns: 1fr 3rem 7.5rem 3rem;
+  padding: 0.9rem 0;
+
+  &__label {
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+
+  &__value {
+    font-size: 1.75rem;
+    font-stretch: 115%;
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    text-align: center;
+  }
+
+  button {
+    border-radius: 50%;
+    display: grid;
+    font-size: 1.5rem;
+    height: 3rem;
+    place-items: center;
+    transition: background-color 0.2s;
+    width: 3rem;
+
+    &:hover:enabled {
+      background-color: $color-page-deep;
+    }
+
+    &:disabled {
+      cursor: default;
+      opacity: 0.3;
+    }
+  }
+}

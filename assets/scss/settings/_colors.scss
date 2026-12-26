@@ -1,32 +1,9 @@
-$color-white: #f1f1f1;
-$color-green: #7eeb58;
-$color-red: #e43f5a;
-$color-red-hover: #ff4463;
-$color-yellow: #ebd358;
-$color-light-blue: #589aeb;
-$color-dark-blue: #111112;
-$color-surface-blue: #222836;
-$color-dark-blue-hover: #192c5c;
+$color-red: #e8415c;
+$color-page: #f7e8d8;
+$color-page-deep: #ecd4bd;
+$color-ink: #1c0d14;
+$color-board: #21121a;
+$color-cream: #fff1df;
+$color-green: #7eeb8a;
 
-$color-light-main: $color-light-blue;
-$color-light-secondary: $color-red;
-$color-dark-main: #111112;
-$color-dark-secondary: $color-surface-blue;
-
-// - String -
-$color-string-highlight: lightgreen;
-$color-indicator-text: $color-white;
-$color-indicator-background: $color-light-main;
-
-// - Fret -
-$color-fret-primary: #eec595;
-$color-fret-secondary: $color-dark-secondary;
-$color-fret-circle: $color-dark-secondary;
-
-// - Game -
-$color-game-ui: $color-dark-secondary;
-$color-success: $color-green;
-$color-fail: $color-red;
-$color-score: $color-yellow;
-$color-timebar: $color-light-blue;
-$color-timebar-background: $color-dark-blue;
+$page-gap: clamp(1.25rem, 4vw, 4rem);

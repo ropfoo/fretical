@@ -1,12 +1,10 @@
 <template>
   <UApp>
-    <div class="dark bg-default text-default min-h-screen">
+    <div class="l-page">
       <AppHeader />
-      <UMain>
-        <UContainer class="py-2 lg:py-6">
-          <slot />
-        </UContainer>
-      </UMain>
+      <main class="l-page__main">
+        <slot />
+      </main>
     </div>
   </UApp>
 </template>

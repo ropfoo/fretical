@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css?family=Source+Sans+Pro:400,700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&display=swap');
 
 @layer base {
   * {
@@ -7,35 +7,106 @@
     padding: 0;
   }
 
-  body,
   html {
-    height: 100%;
-    user-select: none;
+    background-color: $color-page;
   }
 
   body {
-    background-color: $color-dark-main;
-    font-family: 'Source Sans Pro', sans-serif;
+    background-color: $color-page;
+    color: $color-ink;
+    font-family: 'Archivo', system-ui, sans-serif;
+    font-size: 1.0625rem;
+    line-height: 1.45;
+    min-height: 100dvh;
   }
 
   button {
-    background-color: $color-dark-secondary;
+    background: none;
     border: 0;
-    border-radius: 0.5rem;
-    color: $color-white;
+    color: inherit;
     cursor: pointer;
-    font-family: 'Source Sans Pro', sans-serif;
-    font-size: 1.3rem;
-    font-weight: bold;
-    transition: 0.3s;
-    padding: 1rem;
-
-    &:hover {
-      background-color: $color-light-main;
-    }
+    font: inherit;
   }
 
   a {
+    color: inherit;
     text-decoration: none;
+  }
+
+  :focus-visible {
+    outline: 3px solid $color-ink;
+    outline-offset: 3px;
+  }
+}
+
+.l-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  overflow-x: clip;
+
+  &__main {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+}
+
+@mixin display {
+  font-stretch: 125%;
+  font-weight: 900;
+  letter-spacing: -0.05em;
+  line-height: 0.88;
+}
+
+.c-button {
+  background-color: $color-ink;
+  border-radius: 99rem;
+  color: $color-cream;
+  display: inline-block;
+  font-weight: 800;
+  padding: 1rem 1.75rem;
+  transition: background-color 0.2s;
+
+  &:hover {
+    background-color: #45202f;
+  }
+
+  &--quiet {
+    background-color: transparent;
+    box-shadow: inset 0 0 0 2.5px $color-ink;
+    color: $color-ink;
+
+    &:hover {
+      background-color: $color-page-deep;
+    }
+  }
+}
+
+.c-chip {
+  align-items: center;
+  border-radius: 99rem;
+  box-shadow: inset 0 0 0 2px $color-ink;
+  display: inline-flex;
+  font-weight: 700;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0 1.1rem;
+  transition: background-color 0.2s;
+  white-space: nowrap;
+
+  &:hover {
+    background-color: $color-page-deep;
+  }
+
+  &[aria-pressed='true'] {
+    background-color: $color-ink;
+    color: $color-cream;
+  }
+
+  &--icon {
+    font-size: 1.25rem;
+    padding: 0;
+    width: 2.75rem;
   }
 }

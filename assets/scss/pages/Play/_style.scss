@@ -1,126 +1,57 @@
-.c-game-ui {
-  align-items: center;
-  display: flex;
-  flex-direction: column;
-  height: 100vh;
-  justify-content: center;
-  position: absolute;
-  right: 2rem;
-
-  @include media-mobile {
-    right: 10rem;
-  }
+.c-play {
+  align-content: center;
+  display: grid;
+  flex: 1;
+  gap: 2.5rem clamp(2rem, 7vw, 8rem);
+  padding: 1rem $page-gap 4rem;
 
   @include media-small {
-    right: 1rem;
-
-    flex-direction: row;
-    height: 0;
-    top: 10rem;
-    width: 100vw;
-  }
-
-  &__tone {
     align-items: center;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    margin-bottom: 2rem;
-
-    @include media-small {
-      flex-direction: row;
-      margin-bottom: 0;
-      margin-top: 3rem;
-      font-size: 1.6rem;
-    }
-
-    &__active {
-      color: $color-white;
-      margin-bottom: 1rem;
-
-      @include media-small {
-        margin-bottom: 0;
-        margin-right: 2rem;
-      }
-
-      &--success {
-        color: $color-success;
-      }
-
-      &--fail {
-        color: $color-fail;
-      }
-    }
-
-    &__asked {
-      color: $color-light-blue;
-    }
+    grid-template-columns: 1.1fr 1fr;
   }
 
-  &__progress-ui {
-    align-items: center;
-    border-radius: 2rem;
-    display: flex;
-    justify-content: center;
-    padding: 0rem 1rem;
-
-    @include media-small {
-      flex-direction: column-reverse;
-    }
-
-    &__progress {
-      color: $color-light-blue;
-      font-size: 0.9rem;
-      padding-left: 1rem;
-      text-align: center;
-    }
+  &__title {
+    @include display;
+    font-size: clamp(3.5rem, 8.4vw, 10rem);
+    margin-bottom: 1.75rem;
   }
 
-  &__score {
-    align-items: center;
-    border-radius: 50%;
-    border: solid $color-light-blue 0.5rem;
-    color: $color-yellow;
-    display: flex;
-    height: 5rem;
-    justify-content: center;
-    margin-top: 3rem;
-    width: 5rem;
-
-    @include media-small {
-      margin-left: 3rem;
-    }
+  &__intro p {
+    font-size: 1.25rem;
+    font-weight: 500;
+    max-width: 28rem;
   }
-}
 
-.c-time-bar {
-  &__container {
-    background-color: $color-timebar-background;
-    border-radius: 1rem;
-    height: 10rem;
-    margin: auto;
-    position: relative;
-    transform-origin: bottom center;
-    width: 1rem;
-    z-index: 5;
+  &__setup .c-button {
+    margin-top: 1rem;
+    width: 100%;
+  }
 
-    @include media-small {
-      height: 1rem;
-      width: 50vw;
-    }
+  &__status {
+    font-size: 1.5rem;
+    font-weight: 800;
+    min-height: 1.5em;
   }
 
   &__progress {
-    background-color: rgba($color: $color-timebar, $alpha: 1);
-    border-radius: 5rem;
-    height: 100%;
-    position: relative;
-    transform-origin: bottom center;
-    width: 100%;
-    z-index: 3;
+    align-items: center;
+    display: flex;
+    font-weight: 800;
+    gap: 1.5rem;
+    padding: 0 $page-gap;
+  }
 
-    @include media-small {
-      transform-origin: left center;
+  &__time {
+    background-color: $color-page-deep;
+    border-radius: 99rem;
+    flex: 1;
+    height: 1rem;
+    overflow: hidden;
+
+    div {
+      background-color: $color-red;
+      height: 100%;
+      transform-origin: left;
     }
   }
 }

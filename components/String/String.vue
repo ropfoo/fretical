@@ -1,24 +1,13 @@
 <template>
-  <div @click="returnTone" class="c-string">
-    <hr class="line" :class="'line--string-' + thickness" />
-    <div
-      :class="[
-        active
-          ? [
-              playMode
-                ? [
-                    selectedCorrectTone
-                      ? 'c-string__indicator--success'
-                      : 'c-string__indicator--fail'
-                  ]
-                : 'c-string__indicator'
-            ]
-          : 'c-string__indicator--hidden'
-      ]"
-    >
-      {{ label }}
-    </div>
-  </div>
+  <button
+    class="c-string"
+    type="button"
+    :aria-label="ariaLabel"
+    @click="returnTone"
+  >
+    <span class="c-string__line" :style="{ '--gauge': thickness }"></span>
+    <span class="c-string__indicator" :class="indicatorClass">{{ label }}</span>
+  </button>
 </template>
 
 <script setup lang="ts">
@@ -34,6 +23,7 @@ const props = defineProps<{
   tone: Tone;
   thickness: GuitarString;
   active: boolean;
+  isRoot: boolean;
 }>();
 const { $pinia } = useNuxtApp();
 const managerStore = useManagerStore($pinia);
@@ -44,6 +34,19 @@ const { askedTone, sound } = storeToRefs(tonesStore);
 const selectedCorrectTone = computed(
   () => askedTone.value?.pitchClass === props.tone.pitchClass
 );
+
+const indicatorClass = computed(() => ({
+  'c-string__indicator--active': props.active,
+  'c-string__indicator--root': props.isRoot && !playMode.value,
+  'c-string__indicator--success': playMode.value && selectedCorrectTone.value,
+  'c-string__indicator--fail': playMode.value && !selectedCorrectTone.value
+}));
+
+const ariaLabel = computed(() => {
+  const place = `string ${props.thickness}, fret ${props.fretNumber}`;
+  // The name would give the answer away.
+  return playMode.value ? place : `${props.tone.displayName}, ${place}`;
+});
 
 async function returnTone(): Promise<void> {
   tonesStore.setSelectedTone({

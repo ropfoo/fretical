@@ -3,33 +3,26 @@
 // ====================================================================================
 
 @import './settings/_colors.scss';
-@import './settings/_reset.scss';
 @import './settings/_media.scss';
 @import './settings/_mixins.scss';
-
-// ====================================================================================
-// Animations :
-// ====================================================================================
-
-@import './animations/_animation-time-bar.scss';
-@import './animations/_animation-settings-text.scss';
+@import './settings/_reset.scss';
 
 // ====================================================================================
 // Pages
 // ====================================================================================
 
 @import './pages/Home/style';
-@import './pages/FretboardView/style';
+@import './pages/Explore/style';
 @import './pages/Play/style';
 
 // ====================================================================================
 // Components
 // ====================================================================================
 
+@import '../../components/AppHeader/AppHeader';
 @import '../../components/Fret/Fret';
 @import '../../components/Fretboard/Fretboard';
 @import '../../components/FretRangeControl/FretRangeControl';
-@import '../../components/Settings/Settings';
+@import '../../components/Stepper/Stepper';
 @import '../../components/String/String';
 @import '../../components/util/Logo/Logo';
-@import '../../components/util/SettingsArrow/SettingsArrow';

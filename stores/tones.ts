@@ -1,12 +1,14 @@
 import { defineStore } from 'pinia';
 import { DEFAULT_TONES } from '../data/defaultTones';
+import type { ScaleId } from '../data/scales';
 import type { ActiveTone, AskedTone, SelectedTone } from '../types/app';
 
 export const useTonesStore = defineStore('tones', {
   state: () => ({
     sound: false,
     activeTone: null as ActiveTone,
-    askedTone: null as AskedTone
+    askedTone: null as AskedTone,
+    scaleId: 'minor-pentatonic' as ScaleId
   }),
   getters: {
     activeToneLabel: (state) => state.activeTone?.displayName ?? '-',
@@ -18,6 +20,9 @@ export const useTonesStore = defineStore('tones', {
     },
     setSelectedTone(tone: SelectedTone) {
       this.activeTone = tone;
+    },
+    setScale(scaleId: ScaleId) {
+      this.scaleId = scaleId;
     },
     toggleSound(toggle: boolean) {
       this.sound = toggle;

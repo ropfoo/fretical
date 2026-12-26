@@ -5,7 +5,8 @@
         :active-indicator-label="activeIndicatorLabel"
         :active-indicator-tone="activeIndicatorTone"
         :number="fret.number"
-        :show-all-tones="showAllTones"
+        :highlighted="highlighted"
+        :root="root"
         :tones="fret.tones"
       />
     </template>
@@ -19,16 +20,24 @@ import { storeToRefs } from 'pinia';
 import Fret from '../Fret/Fret.vue';
 import { DEFAULT_TONES } from '../../data/defaultTones';
 import { useTonesStore } from '../../stores/tones';
-import type { ActiveTone, SelectedTone, Tone } from '../../types/app';
+import type {
+  ActiveTone,
+  PitchClass,
+  SelectedTone,
+  Tone
+} from '../../types/app';
 
 const props = withDefaults(
   defineProps<{
     firstFret: number;
     lastFret: number;
-    showAllTones?: boolean;
+    /** Shows all of these tones instead of only the selected one. */
+    highlighted?: readonly PitchClass[] | null;
+    root?: PitchClass | null;
   }>(),
   {
-    showAllTones: false
+    highlighted: null,
+    root: null
   }
 );
 
@@ -79,8 +88,15 @@ const activeIndicatorTone = computed<Tone | null>(() => {
 });
 
 const fretboardStyle = computed<CSSProperties>(() => ({
-  '--visible-fret-count': visibleFrets.value.length
+  '--frets': visibleFrets.value
+    .map((fret) => `minmax(0, ${getFretSize(fret.number)}fr)`)
+    .join(' ')
 }));
+
+/** Frets get closer to each other towards the body, like on a real neck. */
+function getFretSize(fret: number): number {
+  return fret === 0 ? 0.62 : Number((2 ** (-(fret - 1) / 12)).toFixed(3));
+}
 
 function isSelectedTone(tone: ActiveTone): tone is SelectedTone {
   return tone !== null && 'fret' in tone;

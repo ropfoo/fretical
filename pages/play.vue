@@ -1,62 +1,47 @@
 <template>
-  <div>
-    <div v-if="gameOver" class="c-game-settings">
-      <h1>Game Over</h1>
-      <h1>Score: {{ score }}</h1>
-      <button @click="startGame">Again!</button>
-      <button @click="quitGame">Quit</button>
+  <div v-if="settings || gameOver" class="c-play">
+    <div class="c-play__intro">
+      <h1 class="c-play__title">
+        {{ gameOver ? `${score} points` : 'Find the note' }}
+      </h1>
+      <p>
+        {{
+          gameOver
+            ? `Out of ${rounds * 10}. Go again while your fingers still remember.`
+            : 'You get a note, the neck and ten seconds. Every spot with that note counts.'
+        }}
+      </p>
     </div>
-    <div v-if="settings">
+    <div class="c-play__setup">
       <Settings />
-      <div class="c-game-settings" :style="{ margin: 0, 'padding-top': 0 }">
-        <button @click="startGame">Let's go!</button>
-      </div>
+      <button class="c-button" type="button" @click="startGame">
+        {{ gameOver ? 'Again!' : "Let's go!" }}
+      </button>
     </div>
-    <div v-else-if="!gameOver && !settings" class="c-fretboard-view">
-      <div class="c-game-ui">
-        <div class="c-game-ui__tone">
-          <h1
-            class="c-game-ui__tone__active"
-            :class="[
-              selectedCorrectTone
-                ? 'c-game-ui__tone__active--success'
-                : 'c-game-ui__tone__active--fail'
-            ]"
-          >
-            {{ activeToneLabel }}
-          </h1>
-          <h1 class="c-game-ui__tone__asked">{{ askedToneLabel }}</h1>
-        </div>
-        <div class="c-game-ui__progress-ui">
-          <div class="c-time-bar__container">
-            <div
-              class="c-time-bar__progress"
-              :style="[
-                isMobile
-                  ? { transform: 'scaleY(' + timeBar + ')' }
-                  : { transform: 'scaleX(' + timeBar + ')' }
-              ]"
-            ></div>
-          </div>
-          <div class="c-game-ui__progress-ui__progress">
-            <h1>{{ round }}</h1>
-            <hr />
-            <h3>{{ rounds }}</h3>
-          </div>
-        </div>
-        <div class="c-game-ui__score">
-          <h1>{{ score }}</h1>
-        </div>
-      </div>
+  </div>
 
-      <fretboard :firstFret="firstFretInput" :lastFret="lastFretInput" />
+  <div v-else class="c-explore">
+    <div class="c-explore__top">
+      <h1 class="c-explore__title">
+        Find <span class="c-explore__root">{{ askedToneLabel }}</span>
+      </h1>
+      <p class="c-play__status" aria-live="polite">{{ status }}</p>
+    </div>
+
+    <Fretboard :first-fret="firstFretInput" :last-fret="lastFretInput" />
+
+    <div class="c-play__progress">
+      <span>Round {{ round + 1 }} of {{ rounds }}</span>
+      <div class="c-play__time">
+        <div :style="{ transform: `scaleX(${Math.max(1 - timeBar, 0)})` }" />
+      </div>
+      <span>{{ score }} points</span>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import { useRouter } from 'vue-router';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { storeToRefs } from 'pinia';
 import Fretboard from '../components/Fretboard/Fretboard.vue';
 import Settings from '../components/Settings/Settings.vue';
@@ -68,9 +53,7 @@ const { $pinia } = useNuxtApp();
 const managerStore = useManagerStore($pinia);
 const settingsStore = useSettingsStore($pinia);
 const tonesStore = useTonesStore($pinia);
-const router = useRouter();
 
-const isMobile = ref(false);
 const gameOver = ref(false);
 const settings = ref(true);
 const round = ref(0);
@@ -91,6 +74,13 @@ const selectedCorrectTone = computed(
     activeTone.value.pitchClass === askedTone.value.pitchClass
 );
 
+const status = computed(() => {
+  if (!activeTone.value) return '';
+  return selectedCorrectTone.value
+    ? `That's it, fret ${activeTone.value.fret}`
+    : `That was ${activeToneLabel.value}`;
+});
+
 function enablePlayMode(): void {
   managerStore.setPlayMode(true);
 }
@@ -104,7 +94,6 @@ function determineAskedTone(): void {
     tonesStore.determineAskedTone([firstFretInput.value, lastFretInput.value]);
     timeBarReady.value = !timeBarReady.value;
     timeBar.value = 0;
-    console.log('new tone');
   }
 }
 
@@ -115,7 +104,6 @@ function newRound(): void {
       tonesStore.clearActiveTone();
       determineAskedTone();
       round.value++;
-      console.log(round.value);
     }
   } else {
     isGameOver();
@@ -161,14 +149,6 @@ function startGame(): void {
   determineAskedTone();
   startGameLoop();
 }
-
-function quitGame(): void {
-  router.push('/');
-}
-
-onMounted(() => {
-  isMobile.value = window.innerWidth <= 900;
-});
 
 onBeforeUnmount(() => {
   isGameOver();
