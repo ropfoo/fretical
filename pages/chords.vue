@@ -18,11 +18,16 @@
           </span>
         </p>
         <button
-          class="c-button"
+          class="c-button c-button--icon"
           type="button"
           :disabled="!notes.length"
           @click="play"
         >
+          <svg viewBox="0 0 14 16" aria-hidden="true">
+            <path
+              d="M1 1.8v12.4a1 1 0 0 0 1.5.9l10.6-6.2a1 1 0 0 0 0-1.8L2.5.9A1 1 0 0 0 1 1.8Z"
+            />
+          </svg>
           Strum
         </button>
       </div>
