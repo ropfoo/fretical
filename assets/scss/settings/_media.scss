@@ -19,14 +19,22 @@ $breakpoint-xsmall: 300px;
   }
 }
 
+// Wide enough for a neck that lies on its side, also phones in landscape
 @mixin media-small {
-  @media (min-width: $breakpoint-small) {
+  @media (min-width: $breakpoint-small),
+    (orientation: landscape) and (max-height: 500px) {
     @content;
   }
 }
 
 @mixin media-medium {
   @media (min-width: $breakpoint-medium) {
+    @content;
+  }
+}
+
+@mixin media-short {
+  @media (orientation: landscape) and (max-height: 500px) {
     @content;
   }
 }

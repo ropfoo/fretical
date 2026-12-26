@@ -20,7 +20,7 @@
     </div>
   </div>
 
-  <div v-else class="c-explore">
+  <div v-else class="c-explore c-explore--game">
     <div class="c-explore__top">
       <h1 class="c-explore__title">
         Find <span class="c-explore__root">{{ askedToneLabel }}</span>

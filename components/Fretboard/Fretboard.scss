@@ -2,14 +2,14 @@
   background-color: $color-board;
   display: grid;
   grid-template-rows: var(--frets);
-  height: 46rem;
+  height: 40rem;
   margin: 0 $page-gap 0 calc(#{$page-gap} + 1.75rem);
 
   // The neck runs from one edge of the screen to the other.
   @include media-small {
     grid-template-columns: var(--frets);
     grid-template-rows: minmax(0, 1fr);
-    height: clamp(17rem, 40vh, 26rem);
+    height: clamp(11rem, 40svh, 26rem);
     margin: 0 0 1.75rem;
     padding: 0.5rem 0;
   }

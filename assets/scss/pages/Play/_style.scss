@@ -3,6 +3,7 @@
   display: grid;
   flex: 1;
   gap: 2.5rem clamp(2rem, 7vw, 8rem);
+  grid-template-columns: minmax(0, 1fr);
   padding: 1rem $page-gap 4rem;
 
   @include media-small {

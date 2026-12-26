@@ -39,19 +39,24 @@
 
   &__controls {
     align-items: center;
-    display: grid;
-    gap: 1rem 2rem;
-    padding: 0 $page-gap;
-
-    @include media-small {
-      grid-template-columns: 1fr auto;
-    }
-  }
-
-  &__scales {
     display: flex;
     flex-wrap: wrap;
+    gap: 1rem 2rem;
+    justify-content: space-between;
+    padding: 0 $page-gap;
+  }
+
+  // One row on phones, so the neck stays close.
+  &__scales {
+    display: flex;
     gap: 0.5rem;
+    overflow-x: auto;
+    padding: 3px $page-gap;
+    scrollbar-width: none;
+
+    .c-chip {
+      flex: none;
+    }
   }
 
   &__settings {
@@ -62,5 +67,51 @@
 
   &__hint {
     font-weight: 500;
+  }
+
+  @include media-short {
+    gap: 0.75rem;
+    padding: 0 0 0.75rem;
+
+    &__top {
+      gap: 0.5rem 1.5rem;
+    }
+
+    &__title {
+      font-size: 1.5rem;
+    }
+  }
+
+  // The whole game fits on the screen, the neck takes what is left.
+  &--game {
+    gap: clamp(0.75rem, 2.5svh, 3rem);
+    padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
+
+    .c-fretboard {
+      flex: 1 1 0;
+      height: auto;
+      min-height: 18rem;
+
+      @include media-small {
+        max-height: 26rem;
+        min-height: 10rem;
+      }
+    }
+
+    .c-explore__title {
+      flex-wrap: nowrap;
+      font-size: clamp(1.2rem, 5.4vw, 6rem);
+      white-space: nowrap;
+    }
+
+    @include media-short {
+      .c-explore__title {
+        font-size: 1.4rem;
+      }
+
+      .c-fretboard {
+        min-height: 7rem;
+      }
+    }
   }
 }

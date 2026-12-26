@@ -12,6 +12,19 @@
       </p>
     </div>
 
+    <div ref="scales" class="c-explore__scales" role="group" aria-label="Scale">
+      <button
+        v-for="{ id, label } in SCALES"
+        :key="id"
+        class="c-chip"
+        type="button"
+        :aria-pressed="scaleId === id"
+        @click="tonesStore.setScale(id)"
+      >
+        {{ label }}
+      </button>
+    </div>
+
     <Fretboard
       :first-fret="firstFret"
       :last-fret="lastFret"
@@ -20,18 +33,7 @@
     />
 
     <div class="c-explore__controls">
-      <div class="c-explore__scales" role="group" aria-label="Scale">
-        <button
-          v-for="{ id, label } in SCALES"
-          :key="id"
-          class="c-chip"
-          type="button"
-          :aria-pressed="scaleId === id"
-          @click="tonesStore.setScale(id)"
-        >
-          {{ label }}
-        </button>
-      </div>
+      <p class="c-explore__hint">Tap any note to make it the root.</p>
       <div class="c-explore__settings">
         <FretRangeControl />
         <button
@@ -44,13 +46,12 @@
           <UIcon :name="sound ? 'i-lucide-volume-2' : 'i-lucide-volume-x'" />
         </button>
       </div>
-      <p class="c-explore__hint">Tap any note to make it the root.</p>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, onMounted, useTemplateRef } from 'vue';
 import FretRangeControl from '../components/FretRangeControl/FretRangeControl.vue';
 import Fretboard from '../components/Fretboard/Fretboard.vue';
 import { storeToRefs } from 'pinia';
@@ -72,4 +73,12 @@ const root = computed(() => activeTone.value?.pitchClass ?? DEFAULT_ROOT);
 const rootName = computed(() => getNoteDefinition(root.value).canonicalName);
 const scale = computed(() => getScale(scaleId.value));
 const tones = computed(() => getScaleTones(root.value, scale.value));
+
+// The row scrolls on phones, so the chosen scale may start out of sight.
+const scales = useTemplateRef<HTMLElement>('scales');
+onMounted(() => {
+  scales.value
+    ?.querySelector('[aria-pressed="true"]')
+    ?.scrollIntoView({ block: 'nearest', inline: 'center' });
+});
 </script>

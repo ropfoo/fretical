@@ -6,6 +6,11 @@
   grid-template-columns: 1fr 3rem 7.5rem 3rem;
   padding: 0.9rem 0;
 
+  @media (max-width: 359px) {
+    gap: 0.25rem;
+    grid-template-columns: 1fr 3rem 5rem 3rem;
+  }
+
   &__label {
     font-size: 1.25rem;
     font-weight: 700;
@@ -17,6 +22,10 @@
     font-weight: 900;
     letter-spacing: -0.03em;
     text-align: center;
+
+    @media (max-width: 359px) {
+      font-size: 1.25rem;
+    }
   }
 
   button {
