@@ -30,11 +30,24 @@ function getFrequency(midi: number): number {
   return 440 * 2 ** ((midi - 69) / 12);
 }
 
+/** Has to be called by a tap or a click, otherwise browsers stay silent. */
+function getAudio(): AudioContext {
+  if (!context) {
+    // Like a music app. By default iPhones mute the page in silent mode.
+    const { audioSession } = navigator as Navigator & {
+      audioSession?: { type: string };
+    };
+    if (audioSession) audioSession.type = 'playback';
+    context = new AudioContext();
+  }
+  return context;
+}
+
 /** Plays notes from the lowest to the highest string, one after another. */
-export function strum(notes: readonly number[]): void {
-  context ??= new AudioContext();
-  const audio = context;
-  void audio.resume();
+export async function strum(notes: readonly number[]): Promise<void> {
+  const audio = getAudio();
+  // Safari also pauses it after a call or when the page was in the background.
+  if (audio.state !== 'running') await audio.resume();
 
   const now = audio.currentTime + 0.02;
   ringing.forEach(({ gain }) => gain.setTargetAtTime(0, now, 0.03));

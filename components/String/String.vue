@@ -2,11 +2,12 @@
   <button
     class="c-string"
     :class="{ 'c-string--muted': isMuted }"
+    :style="{ '--gauge': thickness }"
     type="button"
     :aria-label="ariaLabel"
     @click="emit('pick', tone)"
   >
-    <span class="c-string__line" :style="{ '--gauge': thickness }"></span>
+    <span class="c-string__line"></span>
     <span v-if="isMuted && fretNumber === 0" class="c-string__muted">×</span>
     <span class="c-string__indicator" :class="indicatorClass">{{ label }}</span>
   </button>

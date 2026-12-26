@@ -21,7 +21,7 @@
           class="c-button"
           type="button"
           :disabled="!notes.length"
-          @click="strum(notes)"
+          @click="play"
         >
           Strum
         </button>
@@ -76,6 +76,7 @@
       :last-fret="15"
       :root="chord?.root ?? null"
       :shape="frets"
+      :strums="strums"
       @press="chordsStore.toggle"
     />
 
@@ -119,16 +120,11 @@
 </template>
 
 <script setup lang="ts">
-import { computed, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { storeToRefs } from 'pinia';
 import ChordDiagram from '../components/ChordDiagram/ChordDiagram.vue';
 import Fretboard from '../components/Fretboard/Fretboard.vue';
-import {
-  CHORD_TYPES,
-  getChordName,
-  getChordTones,
-  getShapeNotes
-} from '../data/chords';
+import { CHORD_TYPES, getChordName, getChordTones } from '../data/chords';
 import type { Chord, ChordShape } from '../data/chords';
 import {
   CHROMATIC_NOTES,
@@ -165,9 +161,15 @@ const isRare = computed(
 
 const getRootName = ({ root }: Chord) => getNoteDefinition(root).canonicalName;
 
+const strums = ref(0);
+function play(): void {
+  strums.value++;
+  void strum(notes.value);
+}
+
 function select(root: PitchClass, typeId: string): void {
   chordsStore.select(root, typeId);
-  if (sound.value) strum(notes.value);
+  if (sound.value) play();
 }
 
 function selectRare(event: Event): void {
@@ -176,7 +178,7 @@ function selectRare(event: Event): void {
 
 function pickShape(shape: ChordShape): void {
   chordsStore.setFrets(shape.frets);
-  strum(getShapeNotes(shape.frets));
+  play();
 }
 
 // The address holds the chord, so it can be shared and linked to.

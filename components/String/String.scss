@@ -91,3 +91,49 @@
     }
   }
 }
+
+// A strum runs from the thickest string to the thinnest.
+@each $turn in 0, 1 {
+  @keyframes ring-#{$turn} {
+    0% {
+      transform: translate(var(--swing));
+    }
+
+    100% {
+      transform: none;
+    }
+  }
+
+  .c-fretboard--ring-#{$turn} .c-string:not(.c-string--muted) {
+    .c-string__line {
+      --swing: 3px, 0;
+
+      // Swings to both sides and calms down, like a plucked string.
+      animation: ring-#{$turn}
+        0.9s
+        calc((6 - var(--gauge)) * 45ms)
+        linear(
+          0,
+          2 4%,
+          0.2 8%,
+          1.75 13%,
+          0.4 18%,
+          1.5 24%,
+          0.6 30%,
+          1.3 38%,
+          0.8 47%,
+          1.12 58%,
+          0.94 70%,
+          1
+        );
+
+      @include media-small {
+        --swing: 0, 3px;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        animation: none;
+      }
+    }
+  }
+}

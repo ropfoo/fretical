@@ -1,5 +1,5 @@
 <template>
-  <div class="c-fretboard" :style="fretboardStyle">
+  <div class="c-fretboard" :class="ringClass" :style="fretboardStyle">
     <template v-for="fret in visibleFrets" :key="fret.number">
       <Fret
         :active-indicator-label="activeIndicatorLabel"
@@ -40,11 +40,14 @@ const props = withDefaults(
     root?: PitchClass | null;
     /** Fret of every string from low to high, shows a chord. */
     shape?: readonly number[] | null;
+    /** Counts the strums, each one lets the strings vibrate. */
+    strums?: number;
   }>(),
   {
     highlighted: null,
     root: null,
-    shape: null
+    shape: null,
+    strums: 0
   }
 );
 const emit = defineEmits<{ press: [string: number, fret: number] }>();
@@ -98,6 +101,11 @@ const activeIndicatorTone = computed<Tone | null>(() => {
   return samePitchClassMatch ?? visibleTones.value[0] ?? null;
 });
 
+/** Takes turns between two names, or the animation would not start again. */
+const ringClass = computed(() =>
+  props.strums ? `c-fretboard--ring-${props.strums % 2}` : ''
+);
+
 const fretboardStyle = computed<CSSProperties>(() => ({
   '--frets': visibleFrets.value
     .map((fret) => `minmax(0, ${getFretSize(fret.number)}fr)`)
@@ -110,7 +118,7 @@ function getFretSize(fret: number): number {
 }
 
 function pick(tone: Tone, fret: number): void {
-  if (sound.value) strum([tone.midi]);
+  if (sound.value) void strum([tone.midi]);
   if (props.shape) {
     emit('press', 6 - tone.string, fret);
     return;
