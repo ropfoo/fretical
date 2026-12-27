@@ -1,10 +1,10 @@
 <template>
   <div class="c-explore">
     <div class="c-explore__top">
-      <h1 class="c-explore__title">
-        <span class="c-explore__root">{{ rootName }}</span>
-        {{ scaleId === 'note' ? 'everywhere' : scale.label.toLowerCase() }}
-      </h1>
+      <ToneTitle
+        :root="rootName"
+        :name="scaleId === 'note' ? 'everywhere' : scale.label.toLowerCase()"
+      />
       <p class="c-explore__tones" aria-label="Notes">
         <span v-for="tone in tones" :key="tone">
           {{ getNoteDefinition(tone).canonicalName }}
@@ -72,6 +72,7 @@ import { computed } from 'vue';
 import FretRangeControl from '../components/FretRangeControl/FretRangeControl.vue';
 import Fretboard from '../components/Fretboard/Fretboard.vue';
 import ScrollRow from '../components/ScrollRow/ScrollRow.vue';
+import ToneTitle from '../components/ToneTitle/ToneTitle.vue';
 import { storeToRefs } from 'pinia';
 import { getChordName, getScaleChords } from '../data/chords';
 import { getNoteDefinition } from '../data/notes';

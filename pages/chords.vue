@@ -1,16 +1,11 @@
 <template>
   <div class="c-explore c-chords">
     <div class="c-explore__top">
-      <h1 class="c-explore__title" aria-live="polite">
-        <template v-if="chord">
-          <span class="c-explore__root">{{ getRootName(chord) }}</span>
-          {{ chord.type.label.toLowerCase() }}
-        </template>
-        <template v-else>
-          <span class="c-explore__root">?</span>
-          {{ notes.length ? 'no name for this' : 'press some strings' }}
-        </template>
-      </h1>
+      <ToneTitle
+        aria-live="polite"
+        :root="chord ? getRootName(chord) : '?'"
+        :name="title"
+      />
       <div class="c-chords__sound">
         <p class="c-explore__tones" aria-label="Notes">
           <span v-for="tone in tones" :key="tone">
@@ -134,6 +129,7 @@ import { storeToRefs } from 'pinia';
 import ChordDiagram from '../components/ChordDiagram/ChordDiagram.vue';
 import Fretboard from '../components/Fretboard/Fretboard.vue';
 import ScrollRow from '../components/ScrollRow/ScrollRow.vue';
+import ToneTitle from '../components/ToneTitle/ToneTitle.vue';
 import { CHORD_TYPES, getChordName, getChordTones } from '../data/chords';
 import type { Chord, ChordShape } from '../data/chords';
 import {
@@ -170,6 +166,11 @@ const isRare = computed(
 );
 
 const getRootName = ({ root }: Chord) => getNoteDefinition(root).canonicalName;
+
+const title = computed(() => {
+  if (chord.value) return chord.value.type.label.toLowerCase();
+  return notes.value.length ? 'no name for this' : 'press some strings';
+});
 
 const strums = ref(0);
 function play(): void {
