@@ -13,10 +13,11 @@
           </span>
         </p>
         <button
-          class="c-button c-button--icon"
+          class="c-switch"
           type="button"
-          :disabled="!notes.length"
-          @click="play"
+          role="switch"
+          :aria-checked="sound"
+          @click="toggleStrum"
         >
           <svg viewBox="0 0 14 16" aria-hidden="true">
             <path
@@ -24,6 +25,7 @@
             />
           </svg>
           Strum
+          <span class="c-switch__track"></span>
         </button>
       </div>
     </div>
@@ -151,7 +153,8 @@ const router = useRouter();
 const chordsStore = useChordsStore($pinia);
 const { bass, chord, frets, notes, others, selected, shapeIndex, shapes } =
   storeToRefs(chordsStore);
-const { sound } = storeToRefs(useTonesStore($pinia));
+const tonesStore = useTonesStore($pinia);
+const { sound } = storeToRefs(tonesStore);
 
 const tones = computed(() =>
   chord.value
@@ -173,14 +176,21 @@ const title = computed(() => {
 });
 
 const strums = ref(0);
+/** Every new chord plays while the switch is on. */
 function play(): void {
+  if (!sound.value || !notes.value.length) return;
   strums.value++;
   void strum(notes.value);
 }
 
+function toggleStrum(): void {
+  tonesStore.toggleSound(!sound.value);
+  play();
+}
+
 function select(root: PitchClass, typeId: string): void {
   chordsStore.select(root, typeId);
-  if (sound.value) play();
+  play();
 }
 
 function selectRare(event: Event): void {

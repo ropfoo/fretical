@@ -87,12 +87,19 @@ function center(behavior: ScrollBehavior): void {
   });
 }
 
-onMounted(() => {
-  if (!row.value) return;
+function recenter(): void {
   center('instant');
   update();
-  observer = new ResizeObserver(update);
-  observer.observe(row.value);
+}
+
+onMounted(() => {
+  if (!row.value) return;
+  recenter();
+  // The options change their size too, as soon as the font is there.
+  observer = new ResizeObserver(recenter);
+  for (const element of [row.value, ...row.value.children]) {
+    observer.observe(element);
+  }
 });
 onBeforeUnmount(() => observer?.disconnect());
 
