@@ -12,7 +12,7 @@
       </p>
     </div>
 
-    <div ref="scales" class="c-explore__scales" role="group" aria-label="Scale">
+    <ScrollRow :active="scaleId" aria-label="Scale">
       <button
         v-for="{ id, label } in SCALES"
         :key="id"
@@ -23,7 +23,7 @@
       >
         {{ label }}
       </button>
-    </div>
+    </ScrollRow>
 
     <Fretboard
       :first-fret="firstFret"
@@ -68,9 +68,10 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, useTemplateRef } from 'vue';
+import { computed } from 'vue';
 import FretRangeControl from '../components/FretRangeControl/FretRangeControl.vue';
 import Fretboard from '../components/Fretboard/Fretboard.vue';
+import ScrollRow from '../components/ScrollRow/ScrollRow.vue';
 import { storeToRefs } from 'pinia';
 import { getChordName, getScaleChords } from '../data/chords';
 import { getNoteDefinition } from '../data/notes';
@@ -92,12 +93,4 @@ const rootName = computed(() => getNoteDefinition(root.value).canonicalName);
 const scale = computed(() => getScale(scaleId.value));
 const tones = computed(() => getScaleTones(root.value, scale.value));
 const chords = computed(() => getScaleChords(root.value, scale.value));
-
-// The row scrolls on phones, so the chosen scale may start out of sight.
-const scales = useTemplateRef<HTMLElement>('scales');
-onMounted(() => {
-  scales.value
-    ?.querySelector('[aria-pressed="true"]')
-    ?.scrollIntoView({ block: 'nearest', inline: 'center' });
-});
 </script>

@@ -34,7 +34,7 @@
     </div>
 
     <div class="c-chords__pickers">
-      <div class="c-explore__scales" role="group" aria-label="Root">
+      <ScrollRow :active="chord?.root" aria-label="Root">
         <button
           v-for="note in CHROMATIC_NOTES"
           :key="note.pitchClass"
@@ -45,8 +45,8 @@
         >
           {{ note.canonicalName }}
         </button>
-      </div>
-      <div class="c-explore__scales" role="group" aria-label="Kind of chord">
+      </ScrollRow>
+      <ScrollRow :active="chord?.type.id" aria-label="Kind of chord">
         <button
           v-for="type in CHORD_TYPES.slice(0, COMMON_TYPES)"
           :key="type.id"
@@ -64,7 +64,7 @@
           :value="isRare ? chord?.type.id : ''"
           @change="selectRare"
         >
-          <option value="" disabled>More</option>
+          <option value="" disabled>More …</option>
           <option
             v-for="type in CHORD_TYPES.slice(COMMON_TYPES)"
             :key="type.id"
@@ -73,7 +73,7 @@
             {{ type.label }}
           </option>
         </select>
-      </div>
+      </ScrollRow>
     </div>
 
     <Fretboard
@@ -85,7 +85,11 @@
       @press="chordsStore.toggle"
     />
 
-    <div class="c-chords__shapes" role="group" aria-label="Shapes">
+    <ScrollRow
+      class="c-chords__shapes"
+      :active="`${getChordName(selected)} ${shapeIndex}`"
+      aria-label="Shapes"
+    >
       <button
         v-for="(shape, i) in shapes"
         :key="shape.frets.join()"
@@ -97,7 +101,7 @@
       >
         <ChordDiagram :shape="shape" />
       </button>
-    </div>
+    </ScrollRow>
 
     <div class="c-explore__controls">
       <p class="c-explore__hint">
@@ -129,6 +133,7 @@ import { computed, ref, watch } from 'vue';
 import { storeToRefs } from 'pinia';
 import ChordDiagram from '../components/ChordDiagram/ChordDiagram.vue';
 import Fretboard from '../components/Fretboard/Fretboard.vue';
+import ScrollRow from '../components/ScrollRow/ScrollRow.vue';
 import { CHORD_TYPES, getChordName, getChordTones } from '../data/chords';
 import type { Chord, ChordShape } from '../data/chords';
 import {

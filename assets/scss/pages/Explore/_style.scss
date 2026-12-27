@@ -46,19 +46,6 @@
     padding: 0 $page-gap;
   }
 
-  // One row on phones, so the neck stays close.
-  &__scales {
-    display: flex;
-    gap: 0.5rem;
-    overflow-x: auto;
-    padding: 3px $page-gap;
-    scrollbar-width: none;
-
-    .c-chip {
-      flex: none;
-    }
-  }
-
   &__settings {
     align-items: center;
     display: flex;
@@ -75,6 +62,16 @@
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
+
+    .c-chip {
+      background-color: $color-page-deep;
+      box-shadow: none;
+
+      &:hover {
+        background-color: $color-ink;
+        color: $color-on-ink;
+      }
+    }
 
     h2 {
       font-size: inherit;

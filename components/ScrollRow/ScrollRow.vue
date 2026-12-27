@@ -1,0 +1,76 @@
+<template>
+  <div
+    ref="row"
+    class="c-scroll-row"
+    :class="{
+      'c-scroll-row--before': hasBefore,
+      'c-scroll-row--after': hasAfter
+    }"
+    role="group"
+    @scroll.passive="update"
+  >
+    <slot />
+  </div>
+</template>
+
+<script setup lang="ts">
+import {
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  useTemplateRef,
+  watch
+} from 'vue';
+
+const props = defineProps<{
+  /** What is chosen, a change brings it to the middle. */
+  active?: string | number | null;
+}>();
+
+const row = useTemplateRef<HTMLElement>('row');
+const hasBefore = ref(false);
+const hasAfter = ref(false);
+let observer: ResizeObserver | null = null;
+
+/** The row only fades where there is more to see. */
+function update(): void {
+  if (!row.value) return;
+  const { scrollLeft, scrollWidth, clientWidth } = row.value;
+  hasBefore.value = scrollLeft > 4;
+  hasAfter.value = scrollLeft + clientWidth < scrollWidth - 4;
+}
+
+function center(behavior: ScrollBehavior): void {
+  const chosen = row.value?.querySelector<HTMLElement>(
+    '[aria-pressed="true"], [data-active="true"]'
+  );
+  if (!row.value || !chosen) return;
+  const box = row.value.getBoundingClientRect();
+  const { left, width } = chosen.getBoundingClientRect();
+  // Unlike scrollIntoView this never moves the page itself.
+  row.value.scrollBy({
+    left: left + width / 2 - box.left - box.width / 2,
+    behavior
+  });
+}
+
+onMounted(() => {
+  if (!row.value) return;
+  center('instant');
+  update();
+  observer = new ResizeObserver(update);
+  observer.observe(row.value);
+});
+onBeforeUnmount(() => observer?.disconnect());
+
+watch(
+  () => props.active,
+  async () => {
+    await nextTick();
+    const isCalm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    center(isCalm ? 'instant' : 'smooth');
+    update();
+  }
+);
+</script>
